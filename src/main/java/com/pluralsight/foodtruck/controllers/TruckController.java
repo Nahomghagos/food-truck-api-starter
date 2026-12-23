@@ -2,7 +2,9 @@ package com.pluralsight.foodtruck.controllers;
 
 import com.pluralsight.foodtruck.models.MenuItem;
 import com.pluralsight.foodtruck.models.Truck;
+import com.pluralsight.foodtruck.repository.TruckRepository;
 import com.pluralsight.foodtruck.service.TruckService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -26,9 +28,11 @@ import java.util.List;
 @CrossOrigin
 public class TruckController {
     private final TruckService truckService;
+    private final TruckRepository truckRepository;
 
-    public TruckController(TruckService truckService) {
+    public TruckController(TruckService truckService, TruckRepository truckRepository) {
         this.truckService = truckService;
+        this.truckRepository = truckRepository;
     }
 
     // GET /trucks
@@ -66,14 +70,14 @@ public class TruckController {
 
     // POST /trucks
     @PostMapping
-    public ResponseEntity<Truck> create(@RequestBody Truck truck) {
+    public ResponseEntity<Truck> create(@Valid @RequestBody Truck truck) {
         Truck saved = truckService.create(truck);
         return ResponseEntity.ok(saved);
     }
 
     // PUT /trucks/2
     @PutMapping("/{id}")
-    public Truck update(@PathVariable int id, @RequestBody Truck truck) {
+    public Truck update(@Valid @PathVariable int id, @RequestBody Truck truck) {
         Truck updated = truckService.update(id, truck);
         if (updated == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No truck with id " + id);
@@ -89,5 +93,24 @@ public class TruckController {
         }
         truckService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+    public Truck addTruck(Truck truck) {
+        boolean duplicate = false;
+
+        for (Truck existing : truckRepository.findAll()) {
+            if (existing.getName().equalsIgnoreCase(truck.getName())
+                    && existing.getCity().equalsIgnoreCase(truck.getCity())) {
+                duplicate = true;
+            }
+        }
+
+        if (duplicate) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "the truck already exists in this city."
+            );
+        }
+
+        return truckRepository.save(truck);
     }
 }
