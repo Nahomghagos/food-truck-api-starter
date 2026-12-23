@@ -4,7 +4,9 @@ import com.pluralsight.foodtruck.models.MenuItem;
 import com.pluralsight.foodtruck.models.Truck;
 import com.pluralsight.foodtruck.repository.MenuItemRepository;
 import com.pluralsight.foodtruck.repository.TruckRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -71,5 +73,23 @@ public class TruckService {
                         || truck.getFoodType().equalsIgnoreCase(foodType))
                 .toList();
     }
+    public Truck addTruck(Truck truck) {
+        boolean duplicate = false;
 
+        for (Truck existing : truckRepository.findAll()) {
+            if (existing.getName().equalsIgnoreCase(truck.getName())
+                    && existing.getCity().equalsIgnoreCase(truck.getCity())) {
+                duplicate = true;
+            }
+        }
+
+        if (duplicate) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "the truck already exists in this city."
+            );
+        }
+
+        return truckRepository.save(truck);
+    }
 }

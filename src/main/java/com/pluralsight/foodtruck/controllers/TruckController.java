@@ -28,11 +28,10 @@ import java.util.List;
 @CrossOrigin
 public class TruckController {
     private final TruckService truckService;
-    private final TruckRepository truckRepository;
 
-    public TruckController(TruckService truckService, TruckRepository truckRepository) {
+
+    public TruckController(TruckService truckService) {
         this.truckService = truckService;
-        this.truckRepository = truckRepository;
     }
 
     // GET /trucks
@@ -94,23 +93,9 @@ public class TruckController {
         truckService.delete(id);
         return ResponseEntity.noContent().build();
     }
-    public Truck addTruck(Truck truck) {
-        boolean duplicate = false;
-
-        for (Truck existing : truckRepository.findAll()) {
-            if (existing.getName().equalsIgnoreCase(truck.getName())
-                    && existing.getCity().equalsIgnoreCase(truck.getCity())) {
-                duplicate = true;
-            }
-        }
-
-        if (duplicate) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "the truck already exists in this city."
-            );
-        }
-
-        return truckRepository.save(truck);
+    @PostMapping
+    public ResponseEntity<Truck> addTruck(@Valid @RequestBody Truck truck) {
+        Truck savedTruck = truckService.addTruck(truck);
+        return ResponseEntity.ok(savedTruck);
     }
 }
