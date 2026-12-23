@@ -2,11 +2,10 @@ package com.pluralsight.foodtruck.controllers;
 
 import com.pluralsight.foodtruck.models.MenuItem;
 import com.pluralsight.foodtruck.service.MenuItemService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,34 +23,45 @@ public class MenuItemController {
 
     // add a constructor so that Spring hands over the menuItemService
 
+    public MenuItemController(MenuItemService menuItemService) {
+        this.menuItemService = menuItemService;
+    }
+
+
     // add the annotation for a GET action
     //     GET http://localhost:8080/menu-items
+    @GetMapping
     public List<MenuItem> getAll() {
         // return every menu item (200 OK)
-        return null;
+        return menuItemService.getAll();
     }
 
     // add the annotation for a GET action; the url includes the id
     //     GET http://localhost:8080/menu-items/3
+    @GetMapping("/id")
     public MenuItem getById(@PathVariable int id) {
         // return the menu item with this id (200 OK)
         // an unknown id answers 404 Not Found, with a message that names the id
-        return null;
+        return menuItemService.getById(id);
     }
 
     // add the annotation for a POST action
-    //     POST http://localhost:8080/menu-items     body: a menu item
+    //
+    //    POST http://localhost:8080/menu-items     body: a menu item
+    @PostMapping
     public ResponseEntity<MenuItem> create(@RequestBody MenuItem menuItem) {
         // insert the menu item and return it, with its new id, with status 201 Created
-        return null;
+        MenuItem saved = menuItemService.create(menuItem);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // add the annotation for a PUT action; the url includes the id
     //     PUT http://localhost:8080/menu-items/3     body: a menu item
+    @PutMapping("/id")
     public MenuItem update(@PathVariable int id, @RequestBody MenuItem menuItem) {
         // replace every field of the menu item and return it (200 OK)
         // an unknown id answers 404 Not Found
-        return null;
+        return menuItemService.update(id, menuItem);
     }
 
     // add the annotation for a DELETE action; the url includes the id
@@ -59,6 +69,11 @@ public class MenuItemController {
     public ResponseEntity<Void> delete(@PathVariable int id) {
         // delete the menu item and answer 204 No Content
         // an unknown id answers 404 Not Found
-        return null;
+        boolean deleted = menuItemService.delete(id);
+        if (!deleted) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No dish with id " + id);
+        }
+        return ResponseEntity.noContent().build();
+
     }
 }
