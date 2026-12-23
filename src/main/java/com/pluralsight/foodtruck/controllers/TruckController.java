@@ -7,6 +7,7 @@ import com.pluralsight.foodtruck.service.TruckService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,6 +70,7 @@ public class TruckController {
 
     // POST /trucks
     @PostMapping
+    @PreAuthorize("HasRole('ADMIN')")
     public ResponseEntity<Truck> create(@Valid @RequestBody Truck truck) {
         Truck saved = truckService.create(truck);
         return ResponseEntity.ok(saved);
@@ -76,6 +78,7 @@ public class TruckController {
 
     // PUT /trucks/2
     @PutMapping("/{id}")
+    @PreAuthorize("HasRole('ADMIN')")
     public Truck update(@Valid @PathVariable int id, @RequestBody Truck truck) {
         Truck updated = truckService.update(id, truck);
         if (updated == null) {
@@ -86,6 +89,7 @@ public class TruckController {
 
     // DELETE /trucks/2
     @DeleteMapping("/{id}")
+    @PreAuthorize("HasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         if (truckService.getById(id) == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No truck with id " + id);
