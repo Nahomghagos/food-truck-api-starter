@@ -63,4 +63,13 @@ public class TruckService {
     public void delete(int id) {
         truckRepository.deleteById(id);
     }
+    public List<Truck> search(String city, String foodType) {
+        return truckRepository.findAll().stream()
+                .filter(truck -> city == null
+                        || truck.getCity().equalsIgnoreCase(city))
+                .filter(truck -> foodType == null
+                        || truck.getFoodType().equalsIgnoreCase(foodType))
+                .toList();
+    }
+
 }

@@ -56,6 +56,13 @@ public class TruckController {
         }
         return truckService.getMenu(id, maxPrice);
     }
+    @GetMapping
+    public List<Truck> getTrucks(
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String foodType) {
+        return truckService.search(city, foodType);
+    }
+
 
     // POST /trucks
     @PostMapping
